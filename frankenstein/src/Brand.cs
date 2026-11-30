@@ -23,7 +23,7 @@ namespace FrankensteinTI
     {
         public bool Hero;
         public Palette Preview;
-        public Atmosphere(){DoubleBuffered=true;ResizeRedraw=true;}
+        public Atmosphere(){DoubleBuffered=true;ResizeRedraw=true;Resize+=delegate{VisualShape.Round(this,(Preview??Style.Current).LargeRadius);};}
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);var p=Preview??Style.Current;var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;

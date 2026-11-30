@@ -738,38 +738,38 @@ namespace CentralInstalacaoTI
 		{
 			string source = GetSource(app);
 			bool available = source != "Indisponível";
-			Panel card = new Panel
+			FrankensteinTI.SurfacePanel card = new FrankensteinTI.SurfacePanel
 			{
-				Width = 174,
-				Height = 62,
-				Margin = new Padding(4),
+				Width = 220,
+				Height = 76,
+				Margin = new Padding(7),
 				BackColor = (_selected.Contains(app.Id) ? Color.FromArgb(30, 64, 108) : Color.FromArgb(30, 41, 59)),
 				Cursor = Cursors.Hand,
 				Tag = app
 			};
 			PictureBox pictureBox = new PictureBox();
-			pictureBox.Left = 8;
-			pictureBox.Top = 12;
-			pictureBox.Width = 38;
-			pictureBox.Height = 38;
+			pictureBox.Left = 12;
+			pictureBox.Top = 16;
+			pictureBox.Width = 44;
+			pictureBox.Height = 44;
 			pictureBox.Image = GetAppImage(app);
 			pictureBox.SizeMode = PictureBoxSizeMode.Zoom;
 			pictureBox.BackColor = Color.Transparent;
 			PictureBox pictureBox2 = pictureBox;
 			Label label = new Label();
-			label.Left = 52;
-			label.Top = 6;
-			label.Width = 94;
-			label.Height = 31;
+			label.Left = 65;
+			label.Top = 11;
+			label.Width = 120;
+			label.Height = 34;
 			label.Text = app.Name;
 			label.ForeColor = (available ? Color.White : Color.FromArgb(100, 116, 139));
 			label.Font = new Font("Segoe UI Semibold", 8.25f);
 			label.AutoEllipsis = true;
 			Label label2 = label;
 			Label label3 = new Label();
-			label3.Left = 52;
-			label3.Top = 39;
-			label3.Width = 94;
+			label3.Left = 65;
+			label3.Top = 48;
+			label3.Width = 120;
 			label3.Height = 18;
 			label3.Text = GetVersionLabel(app);
 			label3.ForeColor = Color.FromArgb(148, 163, 184);
@@ -778,8 +778,8 @@ namespace CentralInstalacaoTI
 			Label label4 = label3;
 			CheckBox check = new CheckBox
 			{
-				Left = 150,
-				Top = 7,
+				Left = 194,
+				Top = 10,
 				Width = 18,
 				Height = 18,
 				Checked = _selected.Contains(app.Id),
@@ -788,8 +788,8 @@ namespace CentralInstalacaoTI
 			};
 			Button expand = new Button
 			{
-				Left = 149,
-				Top = 34,
+				Left = 193,
+				Top = 45,
 				Width = 20,
 				Height = 21,
 				Text = "⋮",
@@ -805,6 +805,7 @@ namespace CentralInstalacaoTI
 			card.Controls.Add(label4);
 			card.Controls.Add(check);
 			card.Controls.Add(expand);
+			card.Resize += delegate { label2.Width=Math.Max(40,card.Width-100);label4.Width=label2.Width;check.Left=card.Width-26;expand.Left=card.Width-27; };
 			_cardChecks[app.Id] = check;
 			EventHandler value = delegate
 			{

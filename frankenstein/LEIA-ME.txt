@@ -1,4 +1,7 @@
-﻿FRANKENSTEIN TI 0.4.1
+﻿FRANKENSTEIN TI 0.5.0
+
+0.5.0: nova navegação com ícones individuais, componentes arredondados por tema,
+cartões de programas maiores e telas de diagnóstico reorganizadas.
 
 0.4.1: o instalador aguarda o encerramento completo do app e repete tentativas
 quando arquivos estão temporariamente em uso. A tela só informa sucesso após

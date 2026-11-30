@@ -9,10 +9,11 @@ namespace FrankensteinTI
 {
     internal sealed class Palette
     {
-        public string Name, Font;
+        public string Name, Font;public int SmallRadius,MediumRadius,LargeRadius;
         public Color Bg, Surface, Border, Text, Muted, Accent, Amber, Sidebar, Selected, Hover;
         public Palette(string name,string font,params string[] colors)
-        { Name=name;Font=font;Bg=C(colors[0]);Surface=C(colors[1]);Border=C(colors[2]);Text=C(colors[3]);Muted=C(colors[4]);Accent=C(colors[5]);Amber=C(colors[6]);Sidebar=C(colors[7]);Selected=C(colors[8]);Hover=C(colors[9]); }
+        { Name=name;Font=font;Bg=C(colors[0]);Surface=C(colors[1]);Border=C(colors[2]);Text=C(colors[3]);Muted=C(colors[4]);Accent=C(colors[5]);Amber=C(colors[6]);Sidebar=C(colors[7]);Selected=C(colors[8]);Hover=C(colors[9]);
+          if(name=="Minecraft"){SmallRadius=1;MediumRadius=2;LargeRadius=2;}else if(name=="Gamer"){SmallRadius=10;MediumRadius=15;LargeRadius=20;}else if(name=="Tecnologia"){SmallRadius=5;MediumRadius=9;LargeRadius=13;}else if(name=="Claro"){SmallRadius=9;MediumRadius=13;LargeRadius=17;}else{SmallRadius=7;MediumRadius=11;LargeRadius=15;} }
         static Color C(string hex){return ColorTranslator.FromHtml(hex);}
     }
     internal static partial class Style
@@ -59,6 +60,8 @@ namespace FrankensteinTI
             c.BackColor=Translate(c.BackColor,before,after);c.ForeColor=Translate(c.ForeColor,before,after);
             if(c.Font.FontFamily.Name==before.Font)c.Font=new Font(after.Font,c.Font.Size,c.Font.Style);
             Button button=c as Button;if(button!=null){button.FlatAppearance.BorderColor=after.Border;button.FlatAppearance.MouseOverBackColor=button.BackColor==after.Accent?after.Accent:after.Hover;}
+            if(button!=null)VisualShape.Round(button,after.SmallRadius);
+            if(c is SurfacePanel || c is Atmosphere || c is WorkspaceTabs || c is DataGridView)VisualShape.Round(c,after.LargeRadius);
             DataGridView grid=c as DataGridView;if(grid!=null){grid.BackgroundColor=after.Bg;grid.GridColor=after.Border;grid.DefaultCellStyle.BackColor=after.Surface;grid.DefaultCellStyle.ForeColor=after.Text;grid.DefaultCellStyle.SelectionBackColor=after.Selected;grid.DefaultCellStyle.SelectionForeColor=after.Text;grid.ColumnHeadersDefaultCellStyle.BackColor=after.Surface;grid.ColumnHeadersDefaultCellStyle.ForeColor=after.Accent;}
             foreach(Control child in c.Controls)ApplyControl(child,before,after);
         }

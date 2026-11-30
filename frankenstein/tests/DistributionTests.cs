@@ -15,6 +15,7 @@ internal static class DistributionTests
     static int passed;
     static void Assert(bool condition,string name){if(!condition)throw new Exception(name);passed++;Console.WriteLine("OK: "+name);}
     static bool Reject(Action action){try{action();return false;}catch{return true;}}
+    static IEnumerable<Control> Tree(Control root){foreach(Control child in root.Controls){yield return child;foreach(var nested in Tree(child))yield return nested;}}
     [STAThread] public static int Main(string[] args)
     {
         if(args[0]=="--shutdown-fixture")return ShutdownFixture(args);
@@ -92,6 +93,7 @@ internal static class DistributionTests
         int percent=0;using(var source=new MemoryStream(new byte[70000]))using(var target=new MemoryStream()){Distribution.CopyDownload(source,target,70000,p=>percent=p);Assert(percent==100&&target.Length==70000,"download com progresso termina em 100%");}
         using(var source=new MemoryStream(new byte[100]))using(var target=new MemoryStream())Assert(Reject(()=>Distribution.CopyDownload(source,target,50,null)),"download sem progresso mantém limite de tamanho");
         Assert(Style.Themes.Length==5&&Style.Themes.Select(p=>p.Name).Distinct().Count()==5,"cinco temas disponíveis");
+        Assert(Style.Themes.First(p=>p.Name=="Minecraft").LargeRadius<Style.Themes.First(p=>p.Name=="Gamer").LargeRadius,"formas respeitam a identidade de cada tema");
         foreach(var p in Style.Themes){Assert(Contrast(p.Text,p.Surface)>=4.5&&Contrast(p.Muted,p.Surface)>=4.5&&Contrast(p.Accent,p.Bg)>=4.5,"contraste de texto e ação: "+p.Name);}
         Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         using(var embedded=new CodexPerformanceOptimizer.MainFormV2(null,false,true,false)){
@@ -101,6 +103,7 @@ internal static class DistributionTests
         {
             form.Show();
             Assert(form.FormBorderStyle==FormBorderStyle.None,"janela sem barra padrão do Windows");
+            Assert(Tree(form).OfType<SidebarButton>().Count()==7&&Tree(form).OfType<SidebarButton>().All(b=>!char.IsDigit(b.Text.FirstOrDefault())),"sete destinos com ícones substituem a sequência numérica");
             foreach(var p in Style.Themes)form.PreviewTheme(p,Path.Combine(root,"tema-"+p.Name+".png"),new Size(1440,900));
             form.PreviewTheme(Style.Themes[1],Path.Combine(root,"tema-minimo.png"),new Size(1120,760));
             foreach(string section in new[]{"Programas","Navegadores","Desempenho","Manutenção","Sistema","Atualizações do PC","Recuperação","Windows e apps","Ferramentas técnicas","Histórico","Diagnóstico geral","Aparência"}){
@@ -129,6 +132,8 @@ internal static class DistributionTests
         Assert(Protection.RequiresCheckpoint("Executando correções...")&&Protection.RequiresCheckpoint("Restaurando drivers...")&&!Protection.RequiresCheckpoint("Atualizando duplicados...")&&!Protection.RequiresCheckpoint("Lendo hardware..."),"proteção distingue consulta de alteração");
         Assert(Reject(()=>Protection.EnsureCheckpoint(s=>new CodexPerformanceOptimizer.CommandExecution{ExitCode=0,Output="Nenhum ponto criado"})),"reparo bloqueado mesmo com exit zero sem ponto confirmado");
         Assert(Reject(()=>Protection.EnsureCheckpoint(s=>new CodexPerformanceOptimizer.CommandExecution{ExitCode=1,Output="RESTORE_POINT_OK:1"})),"erro do Windows bloqueia operação apesar de marcador");
+        int checkpointCalls=0;Protection.EnsureCheckpoint(s=>{checkpointCalls++;return new CodexPerformanceOptimizer.CommandExecution{ExitCode=0,Output="RESTORE_POINT_OK:77"};});Protection.EnsureCheckpoint(s=>{checkpointCalls++;return new CodexPerformanceOptimizer.CommandExecution{ExitCode=0,Output="RESTORE_POINT_OK:77"};});
+        Assert(checkpointCalls==2,"ponto confirmado é verificado e reutilizado na sessão");
         int queries=0;var diagnosticRows=Diagnostics.Scan(System.Threading.CancellationToken.None,(script,timeout,token)=>{queries++;if(queries==2)return new CodexPerformanceOptimizer.CommandExecution{ExitCode=-1,TimedOut=true};if(queries==3)return new CodexPerformanceOptimizer.CommandExecution{ExitCode=0,Output="invalid"};return new CodexPerformanceOptimizer.CommandExecution{ExitCode=0,Output="FRANKENSTEIN_RESULT:"+Convert.ToBase64String(Encoding.UTF8.GetBytes("[{\"Level\":\"Informação\",\"Title\":\"Consulta\",\"Evidence\":\"Dado de teste\",\"Advice\":\"Revisar\",\"Route\":\"Sistema\"}]"))};});
         Assert(queries==7&&diagnosticRows.Count==7&&diagnosticRows.Count(f=>f.Level=="Indisponível")==2,"timeout ou resposta inválida de um provedor não interrompe as demais consultas");
         using(var stop=new System.Threading.CancellationTokenSource()){stop.Cancel();int calls=0;Assert(Reject(()=>Diagnostics.Scan(stop.Token,(s,t,c)=>{calls++;return null;}))&&calls==0,"diagnóstico cancelado não inicia consultas");}

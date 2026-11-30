@@ -1,8 +1,8 @@
 ﻿{
     "Product":  "FrankensteinTI",
-    "Version":  "0.4.1.0",
-    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.4.1/InstalarFrankensteinTI.exe",
-    "Sha256":  "D7F94B4E31D090CEB0503FF8B615D95EEAC4FB8774BFF0190B7CEFD4A17CB088",
-    "Size":  426496,
-    "Notes":  "Correção do instalador: aguarda o processo terminar após liberar a trava, repete operações com arquivos temporariamente em uso e preserva executáveis de manutenção anteriores. Mensagens distinguem sucesso, falha e finalização pendente. Registro detalhado da falha disponível na própria tela."
+    "Version":  "0.5.0.0",
+    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.5.0/InstalarFrankensteinTI.exe",
+    "Sha256":  "D65B24678794C73F20FAE201D0DF4C21CDB3ED5A1AC903EDAB0C581D0C4EBB63",
+    "Size":  430592,
+    "Notes":  "Nova interface: sete áreas com ícones próprios, cartões e botões com formas específicas por tema, catálogo de programas mais legível e diagnósticos reorganizados. O ponto de restauração confirmado pode ser verificado e reutilizado durante a mesma sessão protegida."
 }

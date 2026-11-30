@@ -13,14 +13,15 @@ namespace FrankensteinTI
             var modern=c as CodexPerformanceOptimizer.ModernButton;
             if(modern!=null&&modern.BaseColor==CodexPerformanceOptimizer.Theme.Primary)c.Tag="primary";
             c.Font=new Font(Style.FontName,c.Font.Size,c.Font.Style);
-            c.BackColor=c is TextBoxBase || c is ListControl || c is TabPage || c is CodexPerformanceOptimizer.DashboardPanel?Style.Surface:Style.Bg;
+            c.BackColor=c is TextBoxBase || c is ListControl || c is TabPage || c is SurfacePanel || c is CodexPerformanceOptimizer.DashboardPanel?Style.Surface:Style.Bg;
             c.ForeColor=Style.Text;
             var button=c as Button;
-            if(button!=null){button.FlatStyle=FlatStyle.Flat;button.BackColor=Style.Surface;button.FlatAppearance.BorderColor=Style.Border;button.FlatAppearance.MouseOverBackColor=Style.Hover;}
-            if(modern!=null){modern.BaseColor=Style.Surface;modern.Radius=Style.Current.Name=="Minecraft"?1:8;}
+            if(button!=null){button.FlatStyle=FlatStyle.Flat;button.BackColor=Style.Surface;button.FlatAppearance.BorderColor=Style.Border;button.FlatAppearance.MouseOverBackColor=Style.Hover;VisualShape.Round(button,Style.Current.SmallRadius);}
+            if(modern!=null){modern.BaseColor=Style.Surface;modern.Radius=Style.Current.MediumRadius;}
             if(button!=null&&Convert.ToString(button.Tag)=="primary"){button.BackColor=Style.Mint;button.ForeColor=Style.Bg;button.FlatAppearance.BorderSize=0;button.FlatAppearance.MouseOverBackColor=Style.Mint;if(modern!=null)modern.BaseColor=Style.Mint;}
             var grid=c as DataGridView;
-            if(grid!=null){grid.EnableHeadersVisualStyles=false;grid.BackgroundColor=Style.Bg;grid.GridColor=Style.Border;grid.DefaultCellStyle.BackColor=Style.Surface;grid.DefaultCellStyle.ForeColor=Style.Text;grid.DefaultCellStyle.SelectionBackColor=Style.Selected;grid.DefaultCellStyle.SelectionForeColor=Style.Text;grid.ColumnHeadersDefaultCellStyle.BackColor=Style.Sidebar;grid.ColumnHeadersDefaultCellStyle.ForeColor=Style.Mint;}
+            if(grid!=null){grid.EnableHeadersVisualStyles=false;grid.BorderStyle=BorderStyle.None;grid.CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;grid.BackgroundColor=Style.Bg;grid.GridColor=Style.Border;grid.DefaultCellStyle.BackColor=Style.Surface;grid.DefaultCellStyle.ForeColor=Style.Text;grid.DefaultCellStyle.SelectionBackColor=Style.Selected;grid.DefaultCellStyle.SelectionForeColor=Style.Text;grid.DefaultCellStyle.Padding=new Padding(6,3,6,3);grid.ColumnHeadersDefaultCellStyle.BackColor=Style.Sidebar;grid.ColumnHeadersDefaultCellStyle.ForeColor=Style.Mint;VisualShape.Round(grid,Style.Current.MediumRadius);}
+            if(c is SurfacePanel || c is Atmosphere || c is WorkspaceTabs)VisualShape.Round(c,Style.Current.LargeRadius);
             foreach(Control child in c.Controls)Apply(child);
             c.Invalidate();
         }

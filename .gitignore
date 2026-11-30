@@ -4,6 +4,7 @@
 *.dll
 *.pdb
 *.zip
+/frankenstein/releases/*/
 !/releases/
 !/releases/InstalarOtimizadorDeDesempenho.exe
 

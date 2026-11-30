@@ -107,7 +107,7 @@ namespace NavegadorSOS
 
 		private readonly RichTextBox activity = new RichTextBox();
 
-		private readonly ProgressBar progress = new ProgressBar();
+		private readonly FrankensteinTI.ThemedProgressBar progress = new FrankensteinTI.ThemedProgressBar();
 
 		private readonly CheckBox fixNetwork = new CheckBox();
 
@@ -327,16 +327,16 @@ namespace NavegadorSOS
 			SplitContainer body = new SplitContainer
 			{
 				Dock = DockStyle.Fill,
-				Orientation = Orientation.Horizontal,
-				SplitterDistance = 180,
+				Orientation = Orientation.Vertical,
+				SplitterDistance = 650,
 				IsSplitterFixed = false,
 				BackColor = Bg
 			};
 			body.Resize += delegate
 			{
-				if (body.Height > 200)
+				if (body.Width > 600)
 				{
-					body.SplitterDistance = Math.Min(body.Height-100,Math.Max(100,body.Height-270));
+					body.SplitterDistance = Math.Min(body.Width-300,Math.Max(420,(int)(body.Width*.62)));
 				}
 			};
 			BuildGrid(body.Panel1);
@@ -456,6 +456,9 @@ namespace NavegadorSOS
 			grid.Columns[2].FillWeight = 53f;
 			grid.Columns[3].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			grid.Columns[3].FillWeight = 47f;
+			Label empty = new Label { Dock=DockStyle.Fill,Text="Nenhuma análise executada\r\n\r\nInicie o diagnóstico para reunir evidências e recomendações.",TextAlign=ContentAlignment.MiddleCenter,ForeColor=FrankensteinTI.Style.Muted,Font=new Font("Segoe UI",10f) };
+			grid.Visible=false;grid.RowsAdded+=delegate{grid.Visible=grid.Rows.Count>0;empty.Visible=!grid.Visible;};grid.RowsRemoved+=delegate{grid.Visible=grid.Rows.Count>0;empty.Visible=!grid.Visible;};
+			panel2.Controls.Add(empty);
 			panel2.Controls.Add(grid);
 			panel2.Controls.Add(value);
 			host.Controls.Add(panel2);
@@ -469,8 +472,8 @@ namespace NavegadorSOS
 			panel.Padding = new Padding(0, 9, 0, 0);
 			Panel panel2 = panel;
 			Panel panel3 = new Panel();
-			panel3.Dock = DockStyle.Left;
-			panel3.Width = 465;
+			panel3.Dock = DockStyle.Top;
+			panel3.Height = 255;
 			panel3.BackColor = Color.White;
 			panel3.Padding = new Padding(15, 10, 10, 7);
 			Panel panel4 = panel3;
@@ -494,6 +497,7 @@ namespace NavegadorSOS
 			SetupCheck(fixWinsock, "Catálogo Winsock", "Use se todos os navegadores falharem", false);
 			SetupCheck(fixWindows, "Integridade do Windows (DISM + SFC)", "Análise profunda; pode demorar bastante", false);
 			flowLayoutPanel2.Controls.AddRange(new Control[7] { fixNetwork, fixInterference, fixCaches, fixGpu, fixExtensions, fixWinsock, fixWindows });
+			flowLayoutPanel2.Resize += delegate { foreach(Control option in flowLayoutPanel2.Controls) option.Width=Math.Max(180,flowLayoutPanel2.ClientSize.Width-22); };
 			panel4.Controls.Add(flowLayoutPanel2);
 			panel4.Controls.Add(value);
 			Panel panel5 = new Panel();
@@ -513,10 +517,12 @@ namespace NavegadorSOS
 			activity.BackColor = Color.White;
 			activity.ForeColor = Color.FromArgb(71, 85, 105);
 			activity.Font = new Font("Consolas", 8.5f);
+			activity.Text = "Aguardando a primeira análise...";
 			panel6.Controls.Add(activity);
 			panel6.Controls.Add(value2);
 			panel2.Controls.Add(panel6);
 			panel2.Controls.Add(panel4);
+			panel2.Resize += delegate { panel4.Height=Math.Max(300,(int)(panel2.Height*.70)); };
 			host.Controls.Add(panel2);
 		}
 
@@ -524,8 +530,8 @@ namespace NavegadorSOS
 		{
 			c.Text = title + "\r\n    " + desc;
 			c.AutoSize = false;
-			c.Width = 400;
-			c.Height = 52;
+			c.Width = 320;
+			c.Height = 44;
 			c.ForeColor = Color.FromArgb(30, 41, 59);
 			c.Checked = enabled;
 			c.Padding = new Padding(2, 0, 0, 0);
