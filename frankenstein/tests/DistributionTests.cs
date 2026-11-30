@@ -108,6 +108,7 @@ internal static class DistributionTests
             form.PreviewTheme(Style.Themes[1],Path.Combine(root,"tema-minimo.png"),new Size(1120,760));
             foreach(string section in new[]{"Programas","Navegadores","Desempenho","Manutenção","Sistema","Atualizações do PC","Recuperação","Windows e apps","Ferramentas técnicas","Histórico","Diagnóstico","Diagnóstico geral","Aparência"}){
                 form.Navigate(section);form.PreviewTheme(Style.Themes[0],Path.Combine(root,"workspace-"+section+".png"),new Size(1440,900));
+                if(section=="Desempenho")Assert(!Tree(form).OfType<Label>().Any(l=>l.Parent is CodexPerformanceOptimizer.DashboardPanel&&l.BackColor==Style.Bg),"textos do painel não viram blocos opacos");
                 if(section=="Diagnóstico geral"){var care=Application.OpenForms.OfType<CareCenter>().First();care.ShowFindings(new List<Finding>{new Finding{Level="Atenção",Title="Espaço C:",Evidence="12% livre - exemplo de diagnóstico",Advice="Revise arquivos e simule a limpeza antes de remover dados.",Route="Manutenção"},new Finding{Level="Indisponível",Title="Temperatura do processador",Evidence="Nenhum sensor compatível ativo.",Advice="Confira um provedor de sensores compatível.",Route="Sistema"}},"Exemplo de validação");}
                 Assert(Application.OpenForms.Cast<Form>().Count(f=>f.TopLevel)==1,"mesma janela: "+section);
                 form.PreviewTheme(Style.Themes[4],Path.Combine(root,"claro-minimo-"+section+".png"),new Size(1120,760));

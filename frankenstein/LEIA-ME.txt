@@ -1,4 +1,7 @@
-﻿FRANKENSTEIN TI 0.5.1
+﻿FRANKENSTEIN TI 0.5.2
+
+0.5.2: corrige os blocos opacos em Cuidados, integra o seletor ao tema e
+apresenta corretamente o carregamento da fila de atendimento.
 
 0.5.1: corrige a composição do HUD, remove navegação duplicada e evita
 painéis vazios ocupando a tela de diagnóstico.

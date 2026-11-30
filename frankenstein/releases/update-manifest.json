@@ -1,8 +1,8 @@
 ﻿{
     "Product":  "FrankensteinTI",
-    "Version":  "0.5.1.0",
-    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.5.1/InstalarFrankensteinTI.exe",
-    "Sha256":  "CE9CEE6EB1FF57AEA068FED507A3BFE9D9E6DDE2C768D7EC72E355AC30A0B579",
-    "Size":  431616,
-    "Notes":  "Correção visual do HUD: remove a navegação duplicada da tela principal de diagnóstico, substitui áreas vazias por uma apresentação útil e mostra o painel de detalhes somente quando existe um item selecionado."
+    "Version":  "0.5.2.0",
+    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.5.2/InstalarFrankensteinTI.exe",
+    "Sha256":  "7B47F4680B13D28F937DD37BCA6F76DCF0D0F0762200A8372C117FB5A1241034",
+    "Size":  432128,
+    "Notes":  "Correção visual de Cuidados: remove blocos opacos atrás dos textos, preserva a hierarquia das métricas, integra o seletor ao tema e apresenta um estado de carregamento claro enquanto a fila de atendimento é preparada."
 }

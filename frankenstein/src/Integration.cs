@@ -13,8 +13,9 @@ namespace FrankensteinTI
             var modern=c as CodexPerformanceOptimizer.ModernButton;
             if(modern!=null&&modern.BaseColor==CodexPerformanceOptimizer.Theme.Primary)c.Tag="primary";
             c.Font=new Font(Style.FontName,c.Font.Size,c.Font.Style);
-            c.BackColor=c is TextBoxBase || c is ListControl || c is TabPage || c is SurfacePanel || c is CodexPerformanceOptimizer.DashboardPanel?Style.Surface:Style.Bg;
-            c.ForeColor=Style.Text;
+            var label=c as Label;
+            if(label==null){c.BackColor=c is TextBoxBase || c is ListControl || c is TabPage || c is SurfacePanel || c is CodexPerformanceOptimizer.DashboardPanel?Style.Surface:Style.Bg;c.ForeColor=Style.Text;}
+            else if(label.BackColor==Color.Transparent)label.BackColor=Color.Transparent;
             var button=c as Button;
             if(button!=null){button.FlatStyle=FlatStyle.Flat;button.BackColor=Style.Surface;button.FlatAppearance.BorderColor=Style.Border;button.FlatAppearance.MouseOverBackColor=Style.Hover;VisualShape.Round(button,Style.Current.SmallRadius);}
             if(modern!=null){modern.BaseColor=Style.Surface;modern.Radius=Style.Current.MediumRadius;}

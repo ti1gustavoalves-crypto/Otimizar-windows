@@ -39,11 +39,20 @@ namespace CodexPerformanceOptimizer
             service.Controls.Add(new Label { Text = "Escolha o objetivo e revise as ações que serão executadas em ordem.", Location = new Point(20, 44), Size = new Size(590, 22), AutoEllipsis = true, ForeColor = Theme.Muted });
 
             _serviceProfile = new ComboBox { Location = new Point(20, 78), Size = new Size(270, 29), DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Theme.SurfaceAlt, ForeColor = Theme.Text };
+            _serviceProfile.DrawMode = DrawMode.OwnerDrawFixed;
+            _serviceProfile.ItemHeight = 25;
+            _serviceProfile.DrawItem += delegate(object sender, DrawItemEventArgs e)
+            {
+                if (e.Index < 0) return;
+                bool selected = (e.State & DrawItemState.Selected) != 0;
+                using (var background = new SolidBrush(selected ? Theme.Primary : Theme.SurfaceAlt)) e.Graphics.FillRectangle(background, e.Bounds);
+                TextRenderer.DrawText(e.Graphics, Convert.ToString(_serviceProfile.Items[e.Index]), _serviceProfile.Font, new Rectangle(e.Bounds.X + 9, e.Bounds.Y, e.Bounds.Width - 12, e.Bounds.Height), selected ? Theme.Background : Theme.Text, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            };
             _serviceProfile.Items.AddRange(new object[] { "Manutenção preventiva", "PC lento", "Pouco espaço", "Inicialização lenta", "Atendimento completo" });
             _serviceProfile.SelectedIndex = _initialServiceProfile.HasValue ? Math.Max(0, Math.Min(4, _initialServiceProfile.Value)) : 0;
             _serviceProfile.SelectedIndexChanged += async delegate { await RefreshMaintenancePlanAsync(); };
 
-            _planSummary = new Label { Text = "Preparando o plano...", Location = new Point(20, 124), Size = new Size(270, 66), AutoEllipsis = true, ForeColor = Theme.Muted };
+            _planSummary = new Label { Text = "O plano recomendado aparecerá ao lado.", Location = new Point(20, 124), Size = new Size(270, 66), AutoEllipsis = true, ForeColor = Theme.Muted };
             string comparison = ComparisonSummary();
             _comparisonToggle = ButtonFactory("Último resultado  ▾", 20, 200, 170, Theme.Secondary);
             _comparisonToggle.Visible = !string.IsNullOrEmpty(comparison);
@@ -68,6 +77,9 @@ namespace CodexPerformanceOptimizer
             _issueGrid.Columns.Add("Detail", "Detalhes");
             _issueGrid.Columns[4].Visible = false;
             _issueGrid.Columns[4].ReadOnly = true;
+            _planEmpty = new EmptyStatePanel { Location = _issueGrid.Location, Size = _issueGrid.Size, Anchor = _issueGrid.Anchor };
+            _planEmpty.SetMessage("Preparando o atendimento", "Analisando o computador e organizando as ações recomendadas...");
+            _issueGrid.Visible = false;
             _issueGrid.CurrentCellDirtyStateChanged += delegate { if (_issueGrid.IsCurrentCellDirty) _issueGrid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             _issueGrid.CellValueChanged += delegate(object sender, DataGridViewCellEventArgs e) { if (!_planLoading && e.RowIndex >= 0 && _issueGrid.Columns[e.ColumnIndex].Name == "Selected") SyncPlanSelection(); };
             _issueGrid.CellToolTipTextNeeded += delegate(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
@@ -83,7 +95,8 @@ namespace CodexPerformanceOptimizer
                 else if (issue.Id == "restart") NavigateToSystem(0);
             };
 
-            _runPlanButton = ButtonFactory("Executar atendimento", 756, 369, 240, Theme.Primary);
+            _runPlanButton = ButtonFactory("Preparando atendimento...", 756, 369, 240, Theme.Secondary);
+            _runPlanButton.Visible = false;
             _runPlanButton.Click += async delegate { await ExecuteCompleteTechnicalServiceAsync(false); };
             _fullServiceButton = _runPlanButton;
 
@@ -92,7 +105,9 @@ namespace CodexPerformanceOptimizer
             service.Controls.Add(_comparisonToggle);
             service.Controls.Add(_comparisonSummary);
             service.Controls.Add(_issueGrid);
+            service.Controls.Add(_planEmpty);
             service.Controls.Add(_runPlanButton);
+            _planEmpty.BringToFront();
 
             _processCards = new DashboardPanel[0];
             _processNames = new Label[0];
@@ -140,6 +155,8 @@ namespace CodexPerformanceOptimizer
             service.Size = new Size(available, 422);
             _issueGrid.Location = new Point(316, 78);
             _issueGrid.Size = new Size(Math.Max(430, available - 336), 278);
+            _planEmpty.Location = _issueGrid.Location;
+            _planEmpty.Size = _issueGrid.Size;
             _runPlanButton.Location = new Point(available - 260, 369);
             _runPlanButton.Size = new Size(240, 38);
         }
@@ -167,6 +184,7 @@ namespace CodexPerformanceOptimizer
         {
             if (_issueGrid == null || _planLoading) return;
             _planLoading = true;
+            if (_planEmpty != null) { _issueGrid.Visible = false; _planEmpty.SetMessage("Preparando o atendimento", "Analisando o computador e organizando as ações recomendadas..."); _planEmpty.Visible = true; _planEmpty.BringToFront(); }
             try
             {
                 int selectedProfile = _serviceProfile == null ? 0 : _serviceProfile.SelectedIndex;
@@ -193,6 +211,12 @@ namespace CodexPerformanceOptimizer
                 row.Cells["Severity"].Style.ForeColor = priority;
                 if (!issue.CanFix) row.DefaultCellStyle.ForeColor = Theme.Muted;
             }
+            if (_planEmpty != null)
+            {
+                _issueGrid.Visible = _maintenancePlan.Issues.Count > 0;
+                _planEmpty.Visible = !_issueGrid.Visible;
+                if (_planEmpty.Visible) _planEmpty.SetMessage("Nenhuma ação necessária", "O diagnóstico não encontrou ações para este perfil de atendimento.");
+            }
             UpdatePlanSummary();
         }
 
@@ -210,6 +234,7 @@ namespace CodexPerformanceOptimizer
         private void UpdatePlanSummary()
         {
             if (_maintenancePlan == null || _planSummary == null) return;
+            _runPlanButton.Visible = true;
             int selected = _maintenancePlan.SelectedCount;
             _planSummary.Text = selected == 0 ? "Nenhuma ação selecionada." : selected + (selected == 1 ? " ação pronta" : " ações prontas") + " para " + MaintenanceWorkflow.ProfileName(_maintenancePlan.Profile).ToLowerInvariant() + ".";
             _runPlanButton.Enabled = selected > 0 && !_fullServiceRunning;

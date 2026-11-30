@@ -131,6 +131,7 @@ namespace CodexPerformanceOptimizer
         private readonly int? _initialServiceProfile;
         private ComboBox _serviceProfile;
         private DataGridView _issueGrid;
+        private EmptyStatePanel _planEmpty;
         private Label _planSummary;
         private Label _comparisonSummary;
         private Button _comparisonToggle;
