@@ -1,4 +1,8 @@
-﻿FRANKENSTEIN TI 0.4.0
+﻿FRANKENSTEIN TI 0.4.1
+
+0.4.1: o instalador aguarda o encerramento completo do app e repete tentativas
+quando arquivos estão temporariamente em uso. A tela só informa sucesso após
+concluir todas as etapas. Em caso de erro, use Abrir registro da falha.
 
 Um aplicativo, uma janela: desempenho, manutenção, programas, navegadores,
 diagnóstico de apps, NX e LabX. Os antigos executáveis não são distribuídos.

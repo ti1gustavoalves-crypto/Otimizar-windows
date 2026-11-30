@@ -30,6 +30,17 @@ namespace FrankensteinSetup
                     {
                         owns=true;
                         foreach(int id in closing)try{using(var process=Process.GetProcessById(id))if(!process.WaitForExit(5000))throw new IOException("O aplicativo ainda está encerrando. Tente atualizar novamente.");}catch(ArgumentException){}
+                        // The app can release its mutex before Windows unmaps its executable.
+                        // Inspect even when the first WaitOne succeeds (no close message was sent).
+                        foreach(var process in Process.GetProcessesByName("FrankensteinTI"))using(process)
+                        {
+                            try{
+                                if(process.HasExited)continue;
+                                if(!Matches(process.MainModule.FileName,expected,process.SessionId,Process.GetCurrentProcess().SessionId))continue;
+                                status("Aguardando o Windows liberar os arquivos do aplicativo...");
+                                if(!process.WaitForExit(Math.Min(timeoutMilliseconds,15000)))throw new IOException("O processo do Frankenstein ainda não terminou. Aguarde o encerramento e tente novamente. Nenhum arquivo foi substituído.");
+                            }catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){if(!process.HasExited)throw;}
+                        }
                         return gate;
                     }
                     if(!requested)

@@ -18,6 +18,9 @@ internal static class DistributionTests
     [STAThread] public static int Main(string[] args)
     {
         if(args[0]=="--shutdown-fixture")return ShutdownFixture(args);
+        if(args[0]=="--release-fixture"){
+            using(var gate=new System.Threading.Mutex(false,args[1]))using(var ready=System.Threading.EventWaitHandle.OpenExisting(args[2])){gate.WaitOne();gate.ReleaseMutex();ready.Set();System.Threading.Thread.Sleep(1500);return 0;}
+        }
         try { Run(Path.GetFullPath(args[0]));Console.WriteLine(passed+" testes de distribuição/interface aprovados.");return 0; }
         catch(Exception e){Console.WriteLine("FALHOU: "+e);return 1;}
     }
@@ -47,6 +50,18 @@ internal static class DistributionTests
     static void Run(string root)
     {
         Directory.CreateDirectory(root);
+        string transientFile=Path.Combine(root,"locked.txt");File.WriteAllText(transientFile,"preservar");
+        var heldFile=new FileStream(transientFile,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var releaseFile=System.Threading.Tasks.Task.Run(()=>{System.Threading.Thread.Sleep(300);heldFile.Dispose();});
+        Deployment.RetryFileOperation(()=>{using(var probe=new FileStream(transientFile,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}},transientFile,3000);releaseFile.Wait();Assert(File.ReadAllText(transientFile)=="preservar","bloqueio temporário é aguardado sem alterar conteúdo");
+        using(var held=new FileStream(transientFile,FileMode.Open,FileAccess.Read,FileShare.Read)){
+            string message="";try{Deployment.RetryFileOperation(()=>{using(var probe=new FileStream(transientFile,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}},transientFile,150);}catch(IOException ex){message=ex.Message;}
+            Assert(message.Contains(transientFile),"bloqueio persistente identifica arquivo e encerra tentativa limitada");
+        }
+        int nonSharingAttempts=0;Assert(Reject(()=>Deployment.RetryFileOperation(()=>{nonSharingAttempts++;throw new IOException("Outro erro");},transientFile,1000))&&nonSharingAttempts==1,"erros não relacionados a compartilhamento não são repetidos");
+        string maintenanceRoot=Path.Combine(root,"maintenance"),maintenanceSource=Path.Combine(root,"setup.bin");File.WriteAllText(maintenanceSource,"primeiro instalador");string firstMaintenance=Deployment.PublishMaintenance(maintenanceRoot,maintenanceSource);
+        using(var held=new FileStream(firstMaintenance,FileMode.Open,FileAccess.Read,FileShare.Read))Assert(Deployment.PublishMaintenance(maintenanceRoot,maintenanceSource)==firstMaintenance,"manutenção idêntica em uso é reutilizada sem sobrescrita");
+        File.WriteAllText(maintenanceSource,"segundo instalador");string nextMaintenance=Deployment.PublishMaintenance(maintenanceRoot,maintenanceSource);Assert(firstMaintenance!=nextMaintenance&&File.ReadAllText(firstMaintenance)=="primeiro instalador","nova manutenção preserva executável da versão anterior");
         string first=Zip(root,"first","first"),second=Zip(root,"second","second"),install=Path.Combine(root,"installed");
         Deployment.Install(install,first,Deployment.Hash(first));Assert(File.ReadAllText(Path.Combine(install,"App","version.txt"))=="first","instalação inicial em pasta isolada");
         Directory.CreateDirectory(Path.Combine(install,"Dados"));File.WriteAllText(Path.Combine(install,"Dados","interface.json"),"tema gamer");
@@ -151,6 +166,12 @@ internal static class DistributionTests
                 Assert(ready.WaitOne(15000),"processo de teste iniciou e registrou trabalho ativo");
                 using(var gate=AppShutdown.Acquire(childRoot,s=>{},gateName,15000)){Assert(process.HasExited&&process.ExitCode==0,"instalador fecha processo real pelo protocolo após concluir trabalho");gate.ReleaseMutex();}
             }finally{if(!process.HasExited){process.CloseMainWindow();process.WaitForExit(10000);}}
+        }
+        string releasedReady="Local\\FrankensteinTI-Released-"+Guid.NewGuid().ToString("N");
+        using(var ready=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.ManualReset,releasedReady))
+        using(var process=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(childExe,"--release-fixture "+gateName+" "+releasedReady){UseShellExecute=false,CreateNoWindow=true})){
+            Assert(ready.WaitOne(15000),"processo de teste liberou mutex mas permanece vivo");
+            using(var gate=AppShutdown.Acquire(childRoot,s=>{},gateName,10000)){Assert(process.HasExited&&process.ExitCode==0,"regressão: mutex livre não dispensa aguardar saída real do processo");gate.ReleaseMutex();}
         }
     }
     static double L(Color c){Func<byte,double> f=x=>{double s=x/255.0;return s<=0.04045?s/12.92:Math.Pow((s+0.055)/1.055,2.4);};return .2126*f(c.R)+.7152*f(c.G)+.0722*f(c.B);}

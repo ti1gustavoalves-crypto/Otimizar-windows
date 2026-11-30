@@ -1,4 +1,4 @@
-﻿param([string]$OldInstaller,[string]$NewInstaller,[string]$TestsAssembly,[string]$Portable)
+﻿param([string]$OldInstaller,[string]$NewInstaller,[string]$TestsAssembly,[string]$Portable,[string]$OldVersion='0.3.3.0',[string]$NewVersion='0.4.1.0')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fixture=Join-Path (Join-Path $PSScriptRoot '..\build') ('upgrade-040-'+[guid]::NewGuid().ToString('N'))
@@ -14,11 +14,11 @@ $old=Payload $OldInstaller 'old';$new=Payload $NewInstaller 'new'
 $test=[Reflection.Assembly]::LoadFile([IO.Path]::GetFullPath($TestsAssembly));$deployment=$test.GetType('FrankensteinSetup.Deployment')
 $root=Join-Path $fixture 'installed';$install=$deployment.GetMethod('Install')
 $app=$install.Invoke($null,[object[]]@([string]$root,[string]$old.Path,[string]$old.Hash,[bool]$false))
-if([Reflection.AssemblyName]::GetAssemblyName((Join-Path $app 'FrankensteinTI.exe')).Version.ToString() -ne '0.3.3.0'){throw 'Origem nao e 0.3.3'}
+if([Reflection.AssemblyName]::GetAssemblyName((Join-Path $app 'FrankensteinTI.exe')).Version.ToString() -ne $OldVersion){throw 'Versao de origem divergente'}
 New-Item -ItemType Directory -Path (Join-Path $root 'Dados') -Force | Out-Null
 $preferences=Join-Path $root 'Dados\interface.json';[IO.File]::WriteAllText($preferences,'{"Theme":"Minecraft"}')
 $app=$install.Invoke($null,[object[]]@([string]$root,[string]$new.Path,[string]$new.Hash,[bool]$false));$deployment.GetMethod('Verify').Invoke($null,[object[]]@([string]$app))
-if([Reflection.AssemblyName]::GetAssemblyName((Join-Path $app 'FrankensteinTI.exe')).Version.ToString() -ne '0.4.0.0'){throw 'Destino nao e 0.4.0'}
+if([Reflection.AssemblyName]::GetAssemblyName((Join-Path $app 'FrankensteinTI.exe')).Version.ToString() -ne $NewVersion){throw 'Versao de destino divergente'}
 if([IO.File]::ReadAllText($preferences) -ne '{"Theme":"Minecraft"}'){throw 'Preferencias alteradas'}
 if(@(Get-ChildItem -LiteralPath $root -Directory -Filter 'previous-*').Count -ne 1){throw 'Versao anterior ausente'}
 $rejected=$false;try{$install.Invoke($null,[object[]]@([string]$root,[string]$old.Path,[string]$old.Hash,[bool]$false)) | Out-Null}catch{$rejected=$true}
@@ -33,6 +33,6 @@ try{
 }finally{$zip.Dispose()}
 $portableRoot=Join-Path $fixture 'portable';[IO.Compression.ZipFile]::ExtractToDirectory([IO.Path]::GetFullPath($Portable),$portableRoot)
 if((Get-FileHash -LiteralPath (Join-Path $portableRoot 'FrankensteinTI.exe')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $app 'FrankensteinTI.exe')).Hash){throw 'EXE portatil diverge do instalado'}
-Write-Output 'OK: atualizacao real de payload 0.3.3 para 0.4.0, dados/tema preservados, backup anterior, downgrade bloqueado e atalhos COM.'
+Write-Output ('OK: atualizacao real de payload '+$OldVersion+' para '+$NewVersion+', dados/tema preservados, backup anterior, downgrade bloqueado e atalhos COM.')
 Write-Output 'OK: ZIP portatil sem dados privados/testes; executavel identico ao instalado.'
 Write-Output ('FIXTURE: '+$fixture)

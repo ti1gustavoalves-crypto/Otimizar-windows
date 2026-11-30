@@ -11,6 +11,22 @@ namespace FrankensteinSetup
 {
     internal static class Deployment
     {
+        internal static void RetryFileOperation(Action operation,string target,int timeoutMilliseconds=10000)
+        {
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            while(true)try{operation();return;}catch(IOException ex){int code=ex.HResult&0xffff;if(code!=32&&code!=33)throw;if(clock.ElapsedMilliseconds>=timeoutMilliseconds)throw new IOException("O Windows ainda mantém este arquivo ou pasta em uso: "+target+". Aguarde a liberação e tente novamente.",ex);System.Threading.Thread.Sleep(100);}
+        }
+        static FileStream LockInstallation(string root)
+        {FileStream stream=null;string path=Under(root,"installation.lock");RetryFileOperation(()=>stream=new FileStream(path,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None),path);return stream;}
+        static void Move(string source,string destination){RetryFileOperation(()=>Directory.Move(source,destination),source+" -> "+destination);}
+        public static string PublishMaintenance(string root,string source)
+        {
+            CheckLinks(root);Directory.CreateDirectory(root);string hash=Hash(source),target=Under(root,"ManutencaoFrankensteinTI-"+hash.Substring(0,16)+".exe");
+            if(File.Exists(target)){if(Hash(target)!=hash)throw new IOException("Cópia de manutenção divergente: "+target);return target;}
+            string stage=Under(root,"maintenance-"+Guid.NewGuid().ToString("N")+".tmp");
+            try{File.Copy(source,stage,false);if(Hash(stage)!=hash)throw new IOException("Falha ao conferir a cópia de manutenção.");RetryFileOperation(()=>File.Move(stage,target),target);return target;}
+            finally{if(File.Exists(stage))try{File.Delete(stage);}catch(IOException){}}
+        }
         public static string Hash(string file) { using(var sha=SHA256.Create())using(var s=File.OpenRead(file))return BitConverter.ToString(sha.ComputeHash(s)).Replace("-",""); }
         public static string Under(string root,string relative)
         {
@@ -60,7 +76,7 @@ namespace FrankensteinSetup
         {
             root=Path.GetFullPath(root); CheckLinks(root); Directory.CreateDirectory(root);
             if(!string.Equals(Hash(zipFile),expectedHash,StringComparison.OrdinalIgnoreCase))throw new IOException("O pacote embutido falhou na verificação SHA-256.");
-            using(var locked=new FileStream(Under(root,"installation.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None))
+            using(var locked=LockInstallation(root))
             {
                 string stage=Under(root,"stage-"+Guid.NewGuid().ToString("N"));
                 string app=Under(root,"App"), previous=Under(root,"previous-"+DateTime.Now.ToString("yyyyMMddHHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
@@ -74,29 +90,31 @@ namespace FrankensteinSetup
                         string oldVersion=System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(app,"FrankensteinTI.exe")).FileVersion;
                         string newVersion=System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(stage,"FrankensteinTI.exe")).FileVersion;
                         if(Version.TryParse(oldVersion,out installed)&&Version.TryParse(newVersion,out incoming)&&incoming<installed)throw new IOException("Uma versão mais recente já está instalada. O downgrade foi bloqueado.");
-                        foreach(string executable in Directory.GetFiles(app,"*.exe",SearchOption.AllDirectories))using(var probe=new FileStream(executable,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}
+                        foreach(string executable in Directory.GetFiles(app,"*.exe",SearchOption.AllDirectories))RetryFileOperation(()=>{using(var probe=new FileStream(executable,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}},executable);
                     }
                     string optimizerData=Path.Combine(app,"modules","optimizer","Dados do Otimizador");
                     if(Directory.Exists(optimizerData))CopyTree(optimizerData,Path.Combine(stage,"modules","optimizer","Dados do Otimizador"));
-                    if(Directory.Exists(app)) { Directory.Move(app,previous);moved=true; }
+                    if(Directory.Exists(app)) { Move(app,previous);moved=true; }
                     if(simulateFailure)throw new IOException("Falha de troca simulada pelo teste.");
-                    Directory.Move(stage,app);activated=true;
+                    Move(stage,app);activated=true;
                     if(!File.Exists(Path.Combine(app,"FrankensteinTI.exe")))throw new IOException("Executável não encontrado após a troca.");
                     return app;
                 }
-                catch
+                catch(Exception error)
                 {
-                    if(activated&&Directory.Exists(app))Directory.Move(app,Under(root,"failed-"+Guid.NewGuid().ToString("N")));
-                    if(moved&&Directory.Exists(previous)&&!Directory.Exists(app))Directory.Move(previous,app);
+                    try{
+                        if(activated&&Directory.Exists(app))Move(app,Under(root,"failed-"+Guid.NewGuid().ToString("N")));
+                        if(moved&&Directory.Exists(previous)&&!Directory.Exists(app))Move(previous,app);
+                    }catch(Exception rollback){throw new IOException("Falha na instalação e na restauração automática. A cópia anterior permanece em: "+previous,new AggregateException(error,rollback));}
                     throw;
                 }
-                finally { if(Directory.Exists(stage)) { CheckLinks(stage); Directory.Delete(stage,true); } }
+                finally { if(Directory.Exists(stage)) { CheckLinks(stage);try{Directory.Delete(stage,true);}catch(IOException){/* Preserve the original error; abandoned staging stays inside the install root. */} } }
             }
         }
         public static void RemoveApp(string root)
         {
             root=Path.GetFullPath(root); CheckLinks(root);
-            using(var locked=new FileStream(Under(root,"installation.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None))
+            using(var locked=LockInstallation(root))
             {
                 string app=Under(root,"App"), data=Path.Combine(app,"modules","optimizer","Dados do Otimizador");
                 if(Directory.Exists(data))CopyTree(data,Under(root,"Dados\\Otimizador-"+DateTime.Now.ToString("yyyyMMddHHmmss")));

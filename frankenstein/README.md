@@ -1,8 +1,14 @@
-﻿# Frankenstein TI 0.4.0
+﻿# Frankenstein TI 0.4.1
 
 Bancada integrada para Windows 10/11 x64. Desempenho, manutenção, catálogo de programas, navegadores, diagnóstico de aplicativos e ferramentas técnicas funcionam dentro da mesma janela e do mesmo executável.
 
-[Baixar instalador](https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.4.0/InstalarFrankensteinTI.exe)
+[Baixar instalador](https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.4.1/InstalarFrankensteinTI.exe)
+
+## Correção da versão 0.4.1
+
+O instalador aguarda a saída real do processo mesmo quando a trava interna já foi liberada. Bloqueios temporários de compartilhamento de arquivo são repetidos por até dez segundos; bloqueios persistentes identificam o caminho afetado. A cópia usada para desinstalação é publicada com nome derivado de seu conteúdo, sem sobrescrever uma versão em execução. A exclusão entre instalações permanece ativa até o registro e os atalhos estarem prontos.
+
+A tela só anuncia sucesso depois de todas as etapas concluírem. Em caso de erro, distingue falha na troca de arquivos de finalização pendente e oferece **Abrir registro da falha**. O registro inclui etapa, destino e exceção completa em `Dados/Instalacao` (ou na pasta temporária se o destino não permitir gravação). Não há encerramento forçado de outros programas.
 
 ## Novidades da versão 0.4.0
 
@@ -13,7 +19,7 @@ Bancada integrada para Windows 10/11 x64. Desempenho, manutenção, catálogo de
 - **Recuperação:** localiza backups NX, registros de navegadores, checkpoints e proxy; oferece acesso à restauração do otimizador. Indica quando a reversão é direta, feita pela ferramenta específica ou manual. Não promete desfazer limpeza definitiva, reset Winsock ou instaladores de terceiros.
 - **PDF local:** exporte diagnóstico, fila, histórico completo ou atendimento selecionado. Relatórios de texto de até 500 KB são anexados ao atendimento quando disponíveis na pasta de dados. Nenhum relatório é enviado para a internet. A fonte PDF cobre português/alfabeto ocidental; símbolos fora dessa codificação podem aparecer como `?`.
 - **Atualizações:** até três tentativas em falhas transitórias, cancelamento do download e validação de cada redirecionamento HTTPS. Tamanho, SHA-256 e identidade continuam obrigatórios. Erro de integridade não é repetido como simples falha de rede. O manifesto continua confiando na conta/repositório GitHub; não possui assinatura criptográfica independente.
-- **Portátil:** [baixar ZIP](https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.4.0/FrankensteinTI-0.4.0-Portatil.zip). Extraia em uma pasta gravável e execute `FrankensteinTI.exe`; ainda requer administrador para as funções de suporte. Dados ficam ao lado do EXE. Para atualizar, extraia o novo ZIP em outra pasta e copie `Dados` com o aplicativo fechado. O botão de atualização direciona à versão no GitHub, sem instalar a cópia portátil.
+- **Portátil:** [baixar ZIP](https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.4.1/FrankensteinTI-0.4.1-Portatil.zip). Extraia em uma pasta gravável e execute `FrankensteinTI.exe`; ainda requer administrador para as funções de suporte. Dados ficam ao lado do EXE. Para atualizar, extraia o novo ZIP em outra pasta e copie `Dados` com o aplicativo fechado. O botão de atualização direciona à versão no GitHub, sem instalar a cópia portátil.
 
 Os testes automatizados e a atualização em pasta isolada não substituem reparos reais em Windows descartável. Veja os [cenários pendentes de VM](VALIDACAO-VM.md). A distribuição continua sem assinatura Authenticode até existir um certificado confiável.
 
