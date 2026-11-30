@@ -14,31 +14,39 @@ namespace FrankensteinTI
         readonly Action<string> navigate;readonly WorkspaceTabs tabs=new WorkspaceTabs{Dock=DockStyle.Fill};
         readonly DataGridView tasks=Grid("Operação","Estado","Progresso"),history=Grid("Data","Operação","Resultado"),diagnosis=Grid("Prioridade","Verificação","Evidência"),recovery=Grid("Origem","Registro","Recuperação");
         readonly TextBox details=new TextBox{Dock=DockStyle.Bottom,Height=155,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.FixedSingle};
+        readonly Panel diagnosisHost=new Panel{Dock=DockStyle.Fill};readonly SurfacePanel diagnosisEmpty=new SurfacePanel{Dock=DockStyle.Fill,BackColor=Style.Surface,Padding=new Padding(36)};
         readonly Label summary=Style.Label("Inicie um diagnóstico ou acompanhe seus atendimentos.",10,Style.Muted);
         readonly Button scan=Style.Button("Analisar computador",true),action=Style.Button("Abrir orientação"),export=Style.Button("Exportar PDF"),refresh=Style.Button("Atualizar lista");
         List<Finding> findings=new List<Finding>();bool scanning;string diagnosedAt="";
         sealed class RecoveryEntry {public string Source,Path,Advice,Route;public bool Proxy;}
         public CareCenter(Action<string> navigate)
         {
-            this.navigate=navigate;var toolbar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=48};foreach(var b in new[]{scan,action,export,refresh}){b.AutoSize=true;b.Height=37;toolbar.Controls.Add(b);}
-            AddTab("Diagnóstico geral",diagnosis);AddTab("Fila de tarefas",tasks);AddTab("Histórico",history);AddTab("Recuperação",recovery);
+            this.navigate=navigate;var toolbar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=52,Padding=new Padding(0,4,0,5),WrapContents=false};foreach(var b in new[]{scan,action,export,refresh}){b.AutoSize=true;b.Height=38;b.Margin=new Padding(0,0,8,0);toolbar.Controls.Add(b);}
+            var emptyTitle=Style.Label("Pronto para conhecer este computador",17,Style.Text,true);emptyTitle.Dock=DockStyle.Top;emptyTitle.Height=48;emptyTitle.TextAlign=ContentAlignment.BottomCenter;
+            var emptyText=Style.Label("O diagnóstico reúne hardware, discos, sensores, rede e eventos do Windows.\r\nÉ somente leitura: nenhuma correção será aplicada automaticamente.",10,Style.Muted);emptyText.Dock=DockStyle.Top;emptyText.Height=78;emptyText.TextAlign=ContentAlignment.MiddleCenter;
+            var emptyAction=Style.Button("Iniciar diagnóstico",true);emptyAction.Width=210;emptyAction.Height=40;emptyAction.Anchor=AnchorStyles.None;emptyAction.Click+=async delegate{await Scan();};
+            diagnosisEmpty.Controls.Add(emptyAction);diagnosisEmpty.Controls.Add(emptyText);diagnosisEmpty.Controls.Add(emptyTitle);
+            diagnosisEmpty.Resize+=delegate{emptyAction.Left=(diagnosisEmpty.ClientSize.Width-emptyAction.Width)/2;emptyAction.Top=Math.Max(20,Math.Min(diagnosisEmpty.ClientSize.Height-emptyAction.Height-30,170));};
+            diagnosis.Visible=false;diagnosisHost.Controls.Add(diagnosis);diagnosisHost.Controls.Add(diagnosisEmpty);
+            AddTab("Diagnóstico",diagnosisHost);AddTab("Fila",tasks);AddTab("Histórico",history);AddTab("Recuperação",recovery);
             summary.Dock=DockStyle.Top;summary.Height=42;Controls.Add(tabs);Controls.Add(details);Controls.Add(summary);Controls.Add(toolbar);
             tabs.SelectedIndexChanged+=delegate{RefreshDetails();RefreshActions();};
             scan.Click+=async delegate{await Scan();};refresh.Click+=delegate{LoadHistory();LoadRecovery();LoadTasks();};
             action.Click+=async delegate{try{await Act();}catch(Exception ex){MessageBox.Show(this,ex.Message,"Operação não concluída");}};
             export.Click+=delegate{PdfReport.Export(this,tabs.SelectedTab.Text,ReportText());};
-            diagnosis.SelectionChanged+=delegate{var f=Selected<Finding>(diagnosis);details.Text=f==null?"":f.ToString();RefreshActions();};
-            history.SelectionChanged+=delegate{var r=Selected<RunRecord>(history);details.Text=r==null?"":r.Name+"\r\n"+r.Status+"\r\n"+r.Detail+"\r\n"+r.Folder;};
-            recovery.SelectionChanged+=delegate{var r=Selected<RecoveryEntry>(recovery);details.Text=r==null?"":r.Advice+"\r\n\r\n"+r.Path;RefreshActions();};
-            tasks.SelectionChanged+=delegate{var r=Selected<OperationView>(tasks);details.Text=r==null?"":r.Detail;RefreshActions();};
-            Shown+=delegate{RefreshActions();};Session.Changed+=SessionChanged;Disposed+=delegate{Session.Changed-=SessionChanged;};LoadHistory();LoadRecovery();LoadTasks();RefreshActions();
+            diagnosis.SelectionChanged+=delegate{var f=Selected<Finding>(diagnosis);SetDetails(f==null?"":f.ToString());RefreshActions();};
+            history.SelectionChanged+=delegate{var r=Selected<RunRecord>(history);SetDetails(r==null?"":r.Name+"\r\n"+r.Status+"\r\n"+r.Detail+"\r\n"+r.Folder);};
+            recovery.SelectionChanged+=delegate{var r=Selected<RecoveryEntry>(recovery);SetDetails(r==null?"":r.Advice+"\r\n\r\n"+r.Path);RefreshActions();};
+            tasks.SelectionChanged+=delegate{var r=Selected<OperationView>(tasks);SetDetails(r==null?"":r.Detail);RefreshActions();};
+            details.Visible=false;Shown+=delegate{RefreshActions();};Session.Changed+=SessionChanged;Disposed+=delegate{Session.Changed-=SessionChanged;};LoadHistory();LoadRecovery();LoadTasks();RefreshActions();
         }
         internal void SelectDiagnosis(){tabs.SelectedIndex=0;RefreshActions();}
         internal void SelectTasks(){tabs.SelectedIndex=1;RefreshActions();}
-        internal void ShowFindings(List<Finding> rows,string when){findings=rows;diagnosedAt=when;diagnosis.Rows.Clear();foreach(var f in rows){int i=diagnosis.Rows.Add(f.Level,f.Title,f.Evidence);diagnosis.Rows[i].Tag=f;}RefreshDetails();RefreshActions();}
+        internal void ShowFindings(List<Finding> rows,string when){findings=rows;diagnosedAt=when;diagnosis.Rows.Clear();foreach(var f in rows){int i=diagnosis.Rows.Add(f.Level,f.Title,f.Evidence);diagnosis.Rows[i].Tag=f;}diagnosis.Visible=rows.Count>0;diagnosisEmpty.Visible=rows.Count==0;RefreshDetails();RefreshActions();}
         static DataGridView Grid(params string[] titles){var g=new DataGridView{Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,RowHeadersVisible=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,BackgroundColor=Style.Surface,BorderStyle=BorderStyle.None,ColumnHeadersHeight=40};g.RowTemplate.Height=42;foreach(string t in titles)g.Columns.Add(t,t);return g;}
         void AddTab(string title,Control grid){tabs.AddPage(title,grid);}
-        void RefreshDetails(){details.Clear();if(tabs.SelectedIndex==0){var f=Selected<Finding>(diagnosis);if(f!=null)details.Text=f.ToString();}if(tabs.SelectedIndex==1){var r=Selected<OperationView>(tasks);if(r!=null)details.Text=r.Detail;}if(tabs.SelectedIndex==2){var r=Selected<RunRecord>(history);if(r!=null)details.Text=DescribeRun(r);}if(tabs.SelectedIndex==3){var r=Selected<RecoveryEntry>(recovery);if(r!=null)details.Text=r.Advice+"\r\n"+r.Path;}}
+        void SetDetails(string text){details.Text=text??"";details.Visible=!string.IsNullOrWhiteSpace(details.Text);}
+        void RefreshDetails(){string text="";if(tabs.SelectedIndex==0){var f=Selected<Finding>(diagnosis);if(f!=null)text=f.ToString();}if(tabs.SelectedIndex==1){var r=Selected<OperationView>(tasks);if(r!=null)text=r.Detail;}if(tabs.SelectedIndex==2){var r=Selected<RunRecord>(history);if(r!=null)text=DescribeRun(r);}if(tabs.SelectedIndex==3){var r=Selected<RecoveryEntry>(recovery);if(r!=null)text=r.Advice+"\r\n"+r.Path;}SetDetails(text);}
         static T Selected<T>(DataGridView grid) where T:class {return grid.CurrentRow==null?null:grid.CurrentRow.Tag as T;}
         void SessionChanged(){if(IsDisposed||!IsHandleCreated)return;if(InvokeRequired){BeginInvoke((Action)SessionChanged);return;}LoadTasks();if(!Session.Busy)LoadHistory();}
         void LoadTasks(){string selected=Selected<OperationView>(tasks)==null?null:Selected<OperationView>(tasks).Id;tasks.Rows.Clear();foreach(var r in Session.Snapshot()){int i=tasks.Rows.Add(r.Name,r.Status,r.Percent.HasValue?r.Percent+"%":"—");tasks.Rows[i].Tag=r;if(r.Id==selected)tasks.CurrentCell=tasks.Rows[i].Cells[0];}RefreshActions();}

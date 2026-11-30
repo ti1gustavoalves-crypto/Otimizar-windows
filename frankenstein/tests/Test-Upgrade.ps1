@@ -1,4 +1,4 @@
-﻿param([string]$OldInstaller,[string]$NewInstaller,[string]$TestsAssembly,[string]$Portable,[string]$OldVersion='0.4.1.0',[string]$NewVersion='0.5.0.0')
+﻿param([string]$OldInstaller,[string]$NewInstaller,[string]$TestsAssembly,[string]$Portable,[string]$OldVersion='0.5.0.0',[string]$NewVersion='0.5.1.0')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fixture=Join-Path (Join-Path $PSScriptRoot '..\build') ('upgrade-040-'+[guid]::NewGuid().ToString('N'))

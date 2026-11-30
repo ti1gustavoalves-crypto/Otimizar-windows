@@ -39,7 +39,7 @@ if($LASTEXITCODE){throw 'Falha ao compilar o instalador.'}
 Invoke-FrankensteinSigning -Path $installer -Configuration $SigningConfiguration
 $version=[Reflection.AssemblyName]::GetAssemblyName($installer).Version.ToString()
 $hash=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
-$update=[ordered]@{Product='FrankensteinTI';Version=$version;InstallerUrl=('https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v'+([Version]$version).ToString(3)+'/InstalarFrankensteinTI.exe');Sha256=$hash;Size=(Get-Item -LiteralPath $installer).Length;Notes='Nova interface: sete áreas com ícones próprios, cartões e botões com formas específicas por tema, catálogo de programas mais legível e diagnósticos reorganizados. O ponto de restauração confirmado pode ser verificado e reutilizado durante a mesma sessão protegida.'}
+$update=[ordered]@{Product='FrankensteinTI';Version=$version;InstallerUrl=('https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v'+([Version]$version).ToString(3)+'/InstalarFrankensteinTI.exe');Sha256=$hash;Size=(Get-Item -LiteralPath $installer).Length;Notes='Correção visual do HUD: remove a navegação duplicada da tela principal de diagnóstico, substitui áreas vazias por uma apresentação útil e mostra o painel de detalhes somente quando existe um item selecionado.'}
 $update | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Destination 'update-manifest.json') -Encoding UTF8
 ($hash+'  InstalarFrankensteinTI.exe') | Set-Content -LiteralPath (Join-Path $Destination 'SHA256SUMS.txt') -Encoding ASCII
 Write-Output ('Instalador '+$version+' criado: '+$installer)
