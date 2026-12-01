@@ -13,17 +13,17 @@ namespace FrankensteinTI
         public Color Bg, Surface, Border, Text, Muted, Accent, Amber, Sidebar, Selected, Hover;
         public Palette(string name,string font,params string[] colors)
         { Name=name;Font=font;Bg=C(colors[0]);Surface=C(colors[1]);Border=C(colors[2]);Text=C(colors[3]);Muted=C(colors[4]);Accent=C(colors[5]);Amber=C(colors[6]);Sidebar=C(colors[7]);Selected=C(colors[8]);Hover=C(colors[9]);
-          if(name=="Minecraft"){SmallRadius=1;MediumRadius=2;LargeRadius=2;}else if(name=="Gamer"){SmallRadius=10;MediumRadius=15;LargeRadius=20;}else if(name=="Tecnologia"){SmallRadius=5;MediumRadius=9;LargeRadius=13;}else if(name=="Claro"){SmallRadius=9;MediumRadius=13;LargeRadius=17;}else{SmallRadius=7;MediumRadius=11;LargeRadius=15;} }
+          if(name=="Minecraft"){SmallRadius=0;MediumRadius=0;LargeRadius=0;}else if(name=="Gamer"){SmallRadius=12;MediumRadius=18;LargeRadius=24;}else if(name=="Tecnologia"){SmallRadius=5;MediumRadius=8;LargeRadius=12;}else if(name=="Claro"){SmallRadius=10;MediumRadius=15;LargeRadius=20;}else{SmallRadius=8;MediumRadius=13;LargeRadius=18;} }
         static Color C(string hex){return ColorTranslator.FromHtml(hex);}
     }
     internal static partial class Style
     {
         public static readonly Palette[] Themes={
-            new Palette("Frankenstein","Segoe UI","#0D1319","#161F27","#2B3943","#EBF2F2","#9DAFB9","#99EDBE","#F3C97D","#111920","#264137","#22313C"),
-            new Palette("Minecraft","Consolas","#172015","#263021","#4F6340","#F1F4E8","#BCC6AF","#91CE5D","#E8C570","#10180F","#3A4A2F","#34422A"),
-            new Palette("Gamer","Segoe UI","#120E21","#211932","#48375F","#F5EFFF","#BDAED1","#CEACFF","#FFBF94","#191026","#493359","#322244"),
-            new Palette("Tecnologia","Segoe UI","#071720","#0E2632","#285262","#E6F5FA","#9DC0CC","#67DCF0","#F2CA80","#0B1E28","#16485A","#173746"),
-            new Palette("Claro","Segoe UI","#F0F4F7","#FFFFFF","#B4C2CB","#142835","#465D6B","#005B45","#765300","#E1EAF0","#C7DED5","#E9F1F4")
+            new Palette("Frankenstein","Segoe UI","#0A1015","#141E26","#2C3E48","#F1F7F5","#9CB0B8","#69F0B0","#F2C66D","#080E12","#19382F","#1B2A32"),
+            new Palette("Minecraft","Consolas","#151B11","#252D1D","#65744A","#F4F1D8","#C0C5A2","#8DD650","#F0C75E","#0E140C","#35482A","#2D3A24"),
+            new Palette("Gamer","Segoe UI","#0B0714","#191126","#493267","#F8F4FF","#B9A8D3","#A875FF","#FF5CA8","#08050E","#382252","#27183A"),
+            new Palette("Tecnologia","Segoe UI","#05141B","#0B2530","#236078","#ECFAFF","#94BFCC","#42DDF5","#F2C45C","#071B23","#123E4D","#10313D"),
+            new Palette("Claro","Segoe UI","#F3F6F5","#FFFFFF","#C6D1CE","#142721","#536961","#007A59","#9A6500","#E7EEEC","#D3E8E0","#EAF1EF")
         };
         public static Palette Current=Themes[0];
         public static Color Sidebar {get{return Current.Sidebar;}}

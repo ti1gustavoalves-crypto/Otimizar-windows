@@ -104,7 +104,11 @@ internal static class DistributionTests
             form.Show();
             Assert(form.FormBorderStyle==FormBorderStyle.None,"janela sem barra padrão do Windows");
             Assert(Tree(form).OfType<SidebarButton>().Count()==7&&Tree(form).OfType<SidebarButton>().All(b=>!char.IsDigit(b.Text.FirstOrDefault())),"sete destinos com ícones substituem a sequência numérica");
+            form.Navigate("Início");Assert(form.CurrentPageTitle=="Visão geral"&&form.ContextBarHeight==0,"novo cabeçalho apresenta a página sem faixa vazia");
+            form.Navigate("Navegadores");Assert(form.ContextBarHeight>0,"subnavegação especializada ocupa faixa própria");
+            form.Navigate("Programas");Assert(form.ContextBarHeight==0,"faixa contextual desaparece fora do grupo");
             foreach(var p in Style.Themes)form.PreviewTheme(p,Path.Combine(root,"tema-"+p.Name+".png"),new Size(1440,900));
+            Assert(form.Controls.Find("BrandName",true).Cast<Control>().Single().ForeColor==Style.Current.Text,"marca acompanha o contraste do tema atual");
             form.PreviewTheme(Style.Themes[1],Path.Combine(root,"tema-minimo.png"),new Size(1120,760));
             foreach(string section in new[]{"Programas","Navegadores","Desempenho","Manutenção","Sistema","Atualizações do PC","Recuperação","Windows e apps","Ferramentas técnicas","Histórico","Diagnóstico","Diagnóstico geral","Aparência"}){
                 form.Navigate(section);form.PreviewTheme(Style.Themes[0],Path.Combine(root,"workspace-"+section+".png"),new Size(1440,900));

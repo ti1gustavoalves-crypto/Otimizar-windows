@@ -1,4 +1,7 @@
-﻿FRANKENSTEIN TI 0.5.2
+﻿FRANKENSTEIN TI 0.6.0
+
+0.6.0: interface e temas reconstruídos do zero. Novo shell, página inicial,
+subnavegação sem sobreposição e workspaces técnicos redesenhados.
 
 0.5.2: corrige os blocos opacos em Cuidados, integra o seletor ao tema e
 apresenta corretamente o carregamento da fila de atendimento.

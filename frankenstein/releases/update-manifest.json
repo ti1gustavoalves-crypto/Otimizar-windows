@@ -1,8 +1,8 @@
 ﻿{
     "Product":  "FrankensteinTI",
-    "Version":  "0.5.2.0",
-    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.5.2/InstalarFrankensteinTI.exe",
-    "Sha256":  "7B47F4680B13D28F937DD37BCA6F76DCF0D0F0762200A8372C117FB5A1241034",
-    "Size":  432128,
-    "Notes":  "Correção visual de Cuidados: remove blocos opacos atrás dos textos, preserva a hierarquia das métricas, integra o seletor ao tema e apresenta um estado de carregamento claro enquanto a fila de atendimento é preparada."
+    "Version":  "0.6.0.0",
+    "InstallerUrl":  "https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v0.6.0/InstalarFrankensteinTI.exe",
+    "Sha256":  "A6D4190934C6BCE11EDB60B3984B8E377078258CDE30E859D5623AE351AD5375",
+    "Size":  434688,
+    "Notes":  "Interface 0.6 reconstruída: novo shell de central de comando, cabeçalhos e subnavegação sem sobreposição, página inicial operacional, workspaces técnicos redesenhados e cinco temas refeitos com identidade, formas e contraste próprios."
 }

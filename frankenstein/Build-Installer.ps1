@@ -39,7 +39,7 @@ if($LASTEXITCODE){throw 'Falha ao compilar o instalador.'}
 Invoke-FrankensteinSigning -Path $installer -Configuration $SigningConfiguration
 $version=[Reflection.AssemblyName]::GetAssemblyName($installer).Version.ToString()
 $hash=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
-$update=[ordered]@{Product='FrankensteinTI';Version=$version;InstallerUrl=('https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v'+([Version]$version).ToString(3)+'/InstalarFrankensteinTI.exe');Sha256=$hash;Size=(Get-Item -LiteralPath $installer).Length;Notes='Correção visual de Cuidados: remove blocos opacos atrás dos textos, preserva a hierarquia das métricas, integra o seletor ao tema e apresenta um estado de carregamento claro enquanto a fila de atendimento é preparada.'}
+$update=[ordered]@{Product='FrankensteinTI';Version=$version;InstallerUrl=('https://github.com/ti1gustavoalves-crypto/Otimizar-windows/releases/download/frankenstein-v'+([Version]$version).ToString(3)+'/InstalarFrankensteinTI.exe');Sha256=$hash;Size=(Get-Item -LiteralPath $installer).Length;Notes='Interface 0.6 reconstruída: novo shell de central de comando, cabeçalhos e subnavegação sem sobreposição, página inicial operacional, workspaces técnicos redesenhados e cinco temas refeitos com identidade, formas e contraste próprios.'}
 $update | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Destination 'update-manifest.json') -Encoding UTF8
 ($hash+'  InstalarFrankensteinTI.exe') | Set-Content -LiteralPath (Join-Path $Destination 'SHA256SUMS.txt') -Encoding ASCII
 Write-Output ('Instalador '+$version+' criado: '+$installer)
